@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit — {{ audit.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>TLS Cipher Suite Audit — {{ audit.name }}</h1>
+<p class="score">Score: {{ audit.score }}/100 (grade {{ audit.grade }})</p>
+{% if audit.demo_label %}
+<p><strong>Demo configuration:</strong> {{ audit.demo_label }}</p>
+{% endif %}
+{% if audit.warnings %}
+<p><strong>Warnings:</strong></p>
+<ul>
+{% for w in audit.warnings %}
+  <li>{{ w }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>Configuration audited</h2>
+<p><strong>Protocols enabled:</strong>
+{% if audit.config.protocols %}{{ audit.config.protocols | join(", ") }}
+{% else %}none listed{% endif %}</p>
+{% if audit.config.certificate %}
+<table>
+  <tr><th>Certificate fact</th><th>Value</th></tr>
+  {% for key, value in audit.config.certificate.items() %}
+  <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Cipher suites ({{ audit.ciphers_classified | length }})</h2>
+{% if audit.ciphers_classified %}
+<table>
+  <tr><th>Cipher suite</th><th>Forward secrecy</th><th>AEAD</th><th>CBC</th><th>Key bits</th><th>Weak points</th></tr>
+  {% for c in audit.ciphers_classified %}
+  <tr>
+    <td><code>{{ c.name }}</code></td>
+    <td>{{ "yes" if c.forward_secret else "no" }}</td>
+    <td>{{ "yes" if c.aead else "no" }}</td>
+    <td>{{ "yes" if c.cbc else "no" }}</td>
+    <td>{{ c.key_bits if c.key_bits is not none else "?" }}</td>
+    <td>{% if c.weak %}{{ c.weak | join("; ") }}{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No cipher suites were listed.</p>
+{% endif %}
+
+<h2>Findings ({{ audit.findings | length }})</h2>
+{% if audit.findings %}
+{% for f in audit.findings %}
+<h3><span class="sev-{{ f.severity }}">[{{ f.severity | upper }}]</span> {{ f.title }}</h3>
+<p>{{ f.detail }}</p>
+<p><strong>Fix:</strong> {{ f.fix }}</p>
+{% endfor %}
+{% else %}
+<p class="ok">No problems found — this configuration follows current best practice.</p>
+{% endif %}
+
+<p><a href="{{ url_for('show_markdown', audit_id=audit.id) }}">Download Markdown report</a></p>
+<p><a href="{{ url_for('index') }}">← Back to all audits</a></p>
+<footer>
+  <img class="signature" src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  BY: KADIM Mohamed
+</footer>
+</body>
+</html>
