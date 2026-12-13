@@ -1,6 +1,5 @@
 # TLS Cipher Suite Auditor
 
-![Preview](docs/preview.svg)
 
 ![KADIM Mohamed signature](static/signature.svg)
 
